@@ -8,8 +8,26 @@
 
     <repositories>
         <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <repository>
             <id>in.house</id>
             <url>https://nexus.willsmart.co.jp/nexus/content/groups/public/</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
         </repository>
     </repositories>
 
@@ -29,9 +47,9 @@
             <properties>
                 <project.name>${project.artifactId}</project.name>
                 <!-- JDBC settings -->
-                <jdbc.url>xxx</jdbc.url>
-                <jdbc.username>xxx</jdbc.username>
-                <jdbc.password>xxx</jdbc.password>
+                <jdbc.url>jdbc:postgresql://postgres:5432/mlit_community_bus_kit</jdbc.url>
+                <jdbc.username>app_user</jdbc.username>
+                <jdbc.password>app_password</jdbc.password>
                 <!-- Log settings -->
                 <sql.log.out>true</sql.log.out>
                 <log.base.dir>/tmp</log.base.dir>
