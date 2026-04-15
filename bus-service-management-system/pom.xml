@@ -11,19 +11,37 @@
     <name>${project.artifactId}</name>
     <description>Maint base project</description>
 
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <repository>
+            <id>in.house</id>
+            <url>https://nexus.willsmart.co.jp/nexus/content/groups/public/</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.5.0</version>
         <relativePath />
     </parent>
-
-    <repositories>
-        <repository>
-            <id>in.house</id>
-            <url>https://nexus.willsmart.co.jp/nexus/content/groups/public/</url>
-        </repository>
-    </repositories>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -43,13 +61,13 @@
                 <server.port>8080</server.port>
                 <thymeleaf.cache>false</thymeleaf.cache>
                 <!-- JDBC settings -->
-                <jdbc.url>xxx</jdbc.url>
-                <jdbc.username>xxx</jdbc.username>
-                <jdbc.password>xxx</jdbc.password>
+                <jdbc.url>jdbc:postgresql://postgres:5432/mlit_community_bus_kit</jdbc.url>
+                <jdbc.username>app_user</jdbc.username>
+                <jdbc.password>app_password</jdbc.password>
                 <maximum.active>2</maximum.active>
                 <minimum.idle>1</minimum.idle>
                 <!-- REDIS settings -->
-                <redis.host>localhost</redis.host>
+                <redis.host>redis</redis.host>
                 <redis.password></redis.password>
                 <redis.port>6379</redis.port>
                 <!-- Log settings -->
@@ -64,10 +82,10 @@
                 <!-- AWS SES settings -->
                 <aws.ses.profile>xxx</aws.ses.profile>
                 <aws.ses.from.name>【LOCAL】コミュニティバス管理システム</aws.ses.from.name>
-                <aws.ses.from.email>xxx</aws.ses.from.email>
-                <system.admin.email>xxx</system.admin.email>
+                <aws.ses.from.email>noreply@example.com</aws.ses.from.email>
+                <system.admin.email>admin@example.com</system.admin.email>
                 <!-- Google Map settings -->
-                <google.maps.api.key>xxx</google.maps.api.key>
+                <google.maps.api.key>YOUR_GOOGLE_MAPS_API_KEY</google.maps.api.key>
             </properties>
         </profile>
         <profile>

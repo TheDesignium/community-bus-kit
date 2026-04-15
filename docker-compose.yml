@@ -1,0 +1,113 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: community-bus-postgres
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DB: mlit_community_bus_kit
+      POSTGRES_INITDB_ARGS: "--locale=ja_JP.UTF-8 -E UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./bus-service-management-system/src/main/resources/backup/create_table.sql:/docker-entrypoint-initdb.d/01-create_table.sql
+      - ./bus-service-management-system/src/main/resources/backup/insert_default_data.sql:/docker-entrypoint-initdb.d/02-insert_default_data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d mlit_community_bus_kit"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - community-bus-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: community-bus-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - community-bus-network
+
+  app:
+    build:
+      context: ./bus-service-management-system
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: target/bus-service-management-system.jar
+    container_name: community-bus-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mlit_community_bus_kit
+      SPRING_DATASOURCE_USERNAME: app_user
+      SPRING_DATASOURCE_PASSWORD: app_password
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_PROFILES_ACTIVE: LOCAL
+    ports:
+      - "8080:8080"
+    networks:
+      - community-bus-network
+
+  # Batch services (run manually)
+  daily-daiya-batch:
+    build:
+      context: ./daily-bus-daiya-batch
+      dockerfile: Dockerfile
+      args:
+        JAR_FILE: target/create-daily-bus-daiya-batch.jar
+    container_name: community-bus-daily-daiya-batch
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      JDBC_URL: jdbc:postgresql://postgres:5432/mlit_community_bus_kit
+      JDBC_USERNAME: app_user
+      JDBC_PASSWORD: app_password
+    restart: "no"
+    networks:
+      - community-bus-network
+    profiles:
+      - batch
+
+  gtfs-rt-batch:
+    build:
+      args:
+        JAR_FILE: target/output-gtfs-rt-batch.jar
+      context: ./output-gtfs-rt-batch
+      dockerfile: Dockerfile
+    container_name: community-bus-gtfs-rt-batch
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      JDBC_URL: jdbc:postgresql://postgres:5432/mlit_community_bus_kit
+      JDBC_USERNAME: app_user
+      JDBC_PASSWORD: app_password
+      S3_BASE_URL: https://s3.amazonaws.com
+      S3_BUCKET_NAME: local-dummy-bucket
+      S3_CONFIGURE_NAME: local
+    restart: "no"
+    networks:
+      - community-bus-network
+    profiles:
+      - batch
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  community-bus-network:
+    driver: bridge

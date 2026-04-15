@@ -37,7 +37,32 @@
 
 本システムの環境構築手順は[環境構築マニュアル](./devMan.md)、利用手順は[利用マニュアル](https://www.mlit.go.jp/commmmons/document/009/commmmons_doc_009_ver01.pdf)を参照してください。
 
+### 3.1 ビルド手順
 
+本プロジェクトはDockerコンテナ内でMavenビルドを実行し、生成されたJARファイルをDockerイメージに含める構成です。
+
+**前提条件:**
+- Docker & Docker Compose
+
+**ビルド方法:**
+
+1. **全モジュールをビルド（Maven + Docker）:**
+```bash
+chmod +x build.sh
+./build.sh all
+```
+
+2. **特定モジュールのみビルド:**
+```bash
+./build.sh app              # Webアプリケーション
+./build.sh daily-batch      # 日毎便ダイヤ作成バッチ
+./build.sh gtfs-batch       # GTFS-Realtime出力バッチ
+```
+
+3. **Docker Composeで起動:**
+```bash
+docker-compose up -d
+```
 
 ---
 
